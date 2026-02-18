@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { Todo } from '../models/todo';
 import { CreateTodo } from '../models/create-todo';
-import { UpdateTodo } from '../models/uppdate-todo';
+import { UpdateTodo } from '../models/update-todo';
 
 @Injectable({
   providedIn: 'root',
@@ -25,11 +25,7 @@ export class TodoService {
     };
 
     return this.http.post<Todo>(this.url, newTodo).pipe(
-      map((todo) => ({
-        ...todo,
-        dueDate: new Date(todo.dueDate),
-        createAt: new Date(todo.createAt),
-      })),
+      map((todo) => this.transformDates(todo)),
       catchError(this.handleError),
     );
   }
@@ -41,13 +37,7 @@ export class TodoService {
     console.log('Fetching all todos from API...');
 
     return this.http.get<Todo[]>(this.url).pipe(
-      map((todos) =>
-        todos.map((todo) => ({
-          ...todo,
-          dueDate: new Date(todo.dueDate),
-          createAt: new Date(todo.createAt),
-        })),
-      ),
+      map((todos) => todos.map((todo) => this.transformDates(todo))),
       catchError(this.handleError),
     );
   }
@@ -59,11 +49,7 @@ export class TodoService {
    */
   getTodo(id: number): Observable<Todo> {
     return this.http.get<Todo>(`${this.url}/${id}`).pipe(
-      map((todo) => ({
-        ...todo,
-        dueDate: new Date(todo.dueDate),
-        createAt: new Date(todo.createAt),
-      })),
+      map((todo) => this.transformDates(todo)),
       catchError(this.handleError),
     );
   }
@@ -82,11 +68,7 @@ export class TodoService {
     }
 
     return this.http.patch<Todo>(`${this.url}/${id}`, apiUpdates).pipe(
-      map((todo) => ({
-        ...todo,
-        dueDate: new Date(todo.dueDate),
-        createAt: new Date(todo.createAt),
-      })),
+      map((todo) => this.transformDates(todo)),
       catchError(this.handleError),
     );
   }
@@ -112,20 +94,26 @@ export class TodoService {
     });
   }
 
+  private transformDates(todo: any): Todo {
+    return {
+      ...todo,
+      dueDate: new Date(todo.dueDate),
+      createAt: new Date(todo.createAt),
+    };
+  }
+
   /**
    * Error handler for HTTP request
    * @param error
    */
-  private handleError(error: any): Observable<never> {
-    console.error('An error occurred:', error);
+  private handleError(error: any) {
+    console.error('❌ API Error:', error);
 
-    let errorMessage = 'An error occured';
+    let errorMessage = 'An error occurred';
     if (error.error instanceof ErrorEvent) {
-      // Client-side error
       errorMessage = `Client Error: ${error.error.message}`;
     } else {
-      // Server-side error
-      errorMessage = `Server Error: ${error.status} - ${error.message}`;
+      errorMessage = `Server Error: ${error.status}: ${error.message}`;
     }
 
     return throwError(() => new Error(errorMessage));
