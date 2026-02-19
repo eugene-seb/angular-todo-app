@@ -1,0 +1,68 @@
+<p-dialog [header]="todo ? 'Edit Todo' : 'Create New Todo'" [modal]="true" [(visible)]="visible"
+    [style]="{ width: '500px' }" [draggable]="false" [resizable]="false" (onHide)="onDialogHide()">
+
+    <!-- Todo Form -->
+    <form [formGroup]="todoForm" (ngSubmit)="onSubmit()" class="p-fluid">
+        <!-- Title Field -->
+        <div class="mb-4">
+            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
+                Title <span class="text-red-500">*</span>
+            </label>
+            <input id="title" type="text" pInputText formControlName="title" class="w-full"
+                [class.ng-invalid]="isFieldInvalid('title')" [class.ng-dirty]="isFieldInvalid('title')">
+
+            <!-- Validation Messages -->
+            @if (isFieldInvalid('title')) {
+            <p-message severity="error" text="Title is required" styleClass="mt-1"></p-message>
+            }
+        </div>
+
+        <!-- Description Field -->
+        <div class="mb-4">
+            <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
+                Description
+            </label>
+            <textarea id="description" pInputTextarea formControlName="description" [rows]="3" class="w-full">
+          </textarea>
+        </div>
+
+        <!-- Priority and Due Date Row -->
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <!-- Priority Dropdown -->
+            <div>
+                <label for="priority" class="block text-sm font-medium text-gray-700 mb-1">
+                    Priority <span class="text-red-500">*</span>
+                </label>
+                <p-select formControlName="priority" [options]="priorityOptions" optionLabel="label"
+                    optionValue="value" placeholder="Select priority" [showClear]="true" class="w-full">
+
+                    <!-- Custom template for dropdown items -->
+                    <ng-template let-item pTemplate="item">
+                        <div class="flex items-center gap-2">
+                            <i [class]="item.icon"></i>
+                            <span>{{ item.label }}</span>
+                        </div>
+                    </ng-template>
+                </p-select>
+            </div>
+
+            <!-- Due Date Calendar -->
+            <div>
+                <label for="dueDate" class="block text-sm font-medium text-gray-700 mb-1">
+                    Due Date <span class="text-red-500">*</span>
+                </label>
+                <p-datepicker formControlName="dueDate" [showIcon]="true" [showButtonBar]="true" dateFormat="mm/dd/yy"
+                    [minDate]="minDate" [class.w-full]="true" placeholder="Select due date">
+                </p-datepicker>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end gap-2 mt-4">
+            <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="onCancel()">
+            </p-button>
+            <p-button type="submit" label="Save" severity="success" [disabled]="!todoForm.valid">
+            </p-button>
+        </div>
+    </form>
+</p-dialog>

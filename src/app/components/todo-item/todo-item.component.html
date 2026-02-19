@@ -1,0 +1,70 @@
+<p-card [style]="{ 'margin-bottom': '0.5rem', 'overflow': 'hidden' }" [class]="todo.completed ? 'opacity-75' : ''">
+
+  <div class="flex items-start gap-4">
+    <!-- Checkbox for completion -->
+    <p-checkbox [(ngModel)]="todo.completed" (onChange)="onToggleComplete()" [binary]="true"
+      [inputId]="'todo-' + todo.id">
+    </p-checkbox>
+
+    <!-- Todo Content -->
+    <div class="flex-1">
+      <!-- Title and Priority -->
+      <div class="flex items-center gap-2 mb-2">
+        <h3 class="text-lg font-medium" [class.line-through]="todo.completed" [class.text-gray-500]="todo.completed">
+          {{ todo.title }}
+        </h3>
+
+        <!-- Priority Tag with dynamic severity -->
+        <p-tag [value]="todo.priority | uppercase" [severity]="getPrioritySeverity(todo.priority)" [rounded]="true">
+        </p-tag>
+      </div>
+
+      <!-- Description -->
+      @if (todo.description) {
+      <p class="text-gray-600 text-sm mb-2">
+        {{ todo.description }}
+      </p>
+      }
+
+      <!-- Metadata (Due Date) -->
+      <div class="flex items-center gap-4 text-xs text-gray-500">
+        <div class="flex items-center gap-1">
+          <i class="pi pi-calendar"></i>
+          <span [class.text-red-500]="isOverdue()" [class.font-bold]="isOverdue()">
+            Due: {{ todo.dueDate | date:'mediumDate' }}
+            @if (isOverdue()) {
+            <i class="pi pi-exclamation-circle ml-1" pTooltip="Overdue!" tooltipPosition="top">
+            </i>
+            }
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <i class="pi pi-clock"></i>
+          <span>Created: {{ todo.createAt | date:'mediumDate' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex gap-2">
+      <!-- Edit Button -->
+      <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" severity="info" pTooltip="Edit todo"
+        tooltipPosition="top" (onClick)="onEdit()">
+      </p-button>
+
+      <!-- Delete Button with confirmation -->
+      <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Delete todo"
+        tooltipPosition="top" (onClick)="confirmDelete($event)">
+      </p-button>
+
+      <!-- View Details Button -->
+      <p-button icon="pi pi-eye" [text]="true" [rounded]="true" severity="secondary" pTooltip="View details"
+        tooltipPosition="top" [routerLink]="['/todo', todo.id]">
+      </p-button>
+    </div>
+  </div>
+</p-card>
+
+<!-- Confirmation Popup -->
+<p-confirmpopup></p-confirmpopup>

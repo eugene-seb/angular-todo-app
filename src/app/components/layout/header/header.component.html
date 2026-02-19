@@ -1,0 +1,68 @@
+<p-toolbar class="shadow-md">
+      <div class="flex items-center gap-4 w-full">
+        <!-- Left section: Logo and title -->
+        <div class="flex items-center gap-3">
+          <i class="pi pi-check-square text-2xl text-blue-600"></i>
+          <span class="text-xl font-semibold text-gray-800">TodoMaster</span>
+          
+          <!-- Stats badge - shows total todos -->
+          <p-badge 
+            [value]="totalTodos" 
+            severity="info"
+            class="ml-2">
+          </p-badge>
+        </div>
+
+        <!-- Center section: Quick filters -->
+        <div class="flex items-center gap-2 ml-8">
+          <p-button 
+            label="All" 
+            [text]="currentFilter !== 'all'"
+            [rounded]="true"
+            (onClick)="onFilterChange('all')">
+          </p-button>
+          <p-button 
+            label="Active" 
+            [text]="currentFilter !== 'active'"
+            [rounded]="true"
+            (onClick)="onFilterChange('active')">
+          </p-button>
+          <p-button 
+            label="Completed" 
+            [text]="currentFilter !== 'completed'"
+            [rounded]="true"
+            (onClick)="onFilterChange('completed')">
+          </p-button>
+        </div>
+
+        <!-- Right section: User menu and actions -->
+        <div class="flex items-center gap-2 ml-auto">
+          <!-- Add new todo button -->
+          <p-button 
+            icon="pi pi-plus" 
+            label="New Todo"
+            severity="success"
+            (onClick)="onAddTodo()">
+          </p-button>
+
+          <!-- Settings menu -->
+          <p-button 
+            icon="pi pi-cog" 
+            [text]="true" 
+            [rounded]="true"
+            (onClick)="menu.toggle($event)">
+          </p-button>
+          
+          <!-- Menu overlay -->
+          <p-menu #menu [model]="menuItems" [popup]="true"></p-menu>
+          
+          <!-- User avatar -->
+          <p-avatar 
+            icon="pi pi-user" 
+            shape="circle" 
+            styleClass="bg-blue-500 text-white cursor-pointer"
+            (click)="menu.toggle($event)">
+          </p-avatar>
+        </div>
+      </div>
+    </p-toolbar>

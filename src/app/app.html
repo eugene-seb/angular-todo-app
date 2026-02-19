@@ -1,15 +1,8 @@
-<main>
-  <router-outlet />
-
-  <p class="text-3xl font-bold underline">
-    Hello world!
-  </p>
-  <p-button label="Check" />
-
-  <div class="my-5">
-    <i class="pi pi-check"></i>
-    <i class="pi pi-times"></i>
-    <span class="pi pi-search"></span>
-    <span class="pi pi-user"></span>
-  </div>
-</main>
+<div class="min-h-screen bg-gray-50">
+      <app-header></app-header>
+      <main class="container mx-auto px-4">
+        <router-outlet></router-outlet>
+        <!-- For now, directly include TodoList -->
+        <app-todo-list></app-todo-list>
+      </main>
+    </div>
