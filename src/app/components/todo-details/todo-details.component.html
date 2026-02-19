@@ -1,0 +1,133 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Back Button -->
+  <div class="mb-4">
+    <p-button label="Back to List" icon="pi pi-arrow-left" [text]="true" routerLink="/todos">
+    </p-button>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+  <div class="flex justify-center items-center py-12">
+    <p-progressSpinner></p-progressSpinner>
+  </div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+  <div class="max-w-2xl mx-auto">
+    <p-message severity="error" styleClass="w-full">
+    </p-message>
+    <div class="text-center mt-4">
+      <p-button label="Return to List" icon="pi pi-home" routerLink="/todos">
+      </p-button>
+    </div>
+  </div>
+  }
+
+  <!-- Todo Details -->
+  @if (todo() && !loading()) {
+  <div class="max-w-3xl mx-auto">
+    <!-- Main Todo Card -->
+    <p-card>
+      <!-- Header with Status -->
+      <div class="flex justify-between items-start mb-4">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2">
+            <h1 class="text-2xl font-bold text-gray-800">{{ todo()?.title }}</h1>
+            <p-tag [value]="todo()?.completed ? 'Completed' : 'Active'"
+              [severity]="todo()?.completed ? 'success' : 'info'">
+            </p-tag>
+          </div>
+
+          <!-- Priority and Dates -->
+          <div class="flex flex-wrap gap-4 text-sm text-gray-600">
+            <div class="flex items-center gap-1">
+              <i class="pi pi-flag"></i>
+              <span>Priority:</span>
+              <p-tag [value]="(todo()?.priority ?? 'normal') | uppercase"
+                [severity]="getPrioritySeverity(todo()?.priority ?? 'normal')" [rounded]="true">
+              </p-tag>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <i class="pi pi-calendar"></i>
+              <span>Due:</span>
+              <span [class.text-red-500]="isOverdue()" [class.font-bold]="isOverdue()">
+                {{ todo()?.dueDate | date:'fullDate' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2">
+          <p-button icon="pi pi-check-circle" [label]="todo()?.completed ? 'Mark Active' : 'Mark Complete'"
+            [severity]="todo()?.completed ? 'info' : 'success'" (onClick)="toggleComplete()">
+          </p-button>
+          <p-button icon="pi pi-pencil" label="Edit" severity="warn" (onClick)="onEdit()">
+          </p-button>
+        </div>
+      </div>
+
+      <p-divider></p-divider>
+
+      <!-- Description -->
+      <div class="mb-6">
+        <h2 class="text-lg font-semibold text-gray-700 mb-2">Description</h2>
+        <p class="text-gray-600 whitespace-pre-line">
+          {{ todo()?.description || 'No description provided.' }}
+        </p>
+      </div>
+
+      <!-- Timeline/History -->
+      <div>
+        <h2 class="text-lg font-semibold text-gray-700 mb-4">Timeline</h2>
+        <p-timeline [value]="timelineEvents()">
+          <ng-template pTemplate="content" let-event>
+            <div class="flex items-center gap-2">
+              <i [class]="event.icon"></i>
+              <div>
+                <span class="font-medium">{{ event.text }}</span>
+                <span class="text-sm text-gray-500 ml-2">
+                  {{ event.date | date:'medium' }}
+                </span>
+              </div>
+            </div>
+          </ng-template>
+        </p-timeline>
+      </div>
+    </p-card>
+
+    <!-- Additional Info Card -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+      <p-card header="Metadata">
+        <div class="space-y-2">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Created:</span>
+            <span class="font-medium">{{ todo()?.createAt | date:'medium' }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Last Updated:</span>
+            <span class="font-medium">{{ todo()?.createAt | date:'medium' }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">ID:</span>
+            <span class="font-medium font-mono">{{ todo()?.id }}</span>
+          </div>
+        </div>
+      </p-card>
+
+      <p-card header="Quick Actions">
+        <div class="flex flex-col gap-2">
+          <p-button label="Share Todo" icon="pi pi-share-alt" [text]="true" (onClick)="shareTodo()">
+          </p-button>
+          <p-button label="Set Reminder" icon="pi pi-bell" [text]="true" (onClick)="setReminder()">
+          </p-button>
+          <p-button label="Delete Todo" icon="pi pi-trash" [text]="true" severity="danger" (onClick)="confirmDelete()">
+          </p-button>
+        </div>
+      </p-card>
+    </div>
+  </div>
+  }
+</div>

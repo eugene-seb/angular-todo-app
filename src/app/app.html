@@ -1,8 +1,6 @@
 <div class="min-h-screen bg-gray-50">
-      <app-header></app-header>
-      <main class="container mx-auto px-4">
-        <router-outlet></router-outlet>
-        <!-- For now, directly include TodoList -->
-        <app-todo-list></app-todo-list>
-      </main>
-    </div>
+  <app-header app-header(filterChange)="onFilterChange($event)"/>
+  <main class="container mx-auto px-4">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,18 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 import { ToolbarModule } from 'primeng/toolbar';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-header',
-  imports: [ToolbarModule, BadgeModule, ButtonModule, MenuModule, AvatarModule],
+  imports: [RouterModule,ToolbarModule, BadgeModule, ButtonModule, MenuModule, AvatarModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
 export class HeaderComponent {
+  @Output() filterChange = new EventEmitter<'all' | 'active' | 'completed'>();
   totalTodos = 12;
   currentFilter: 'all' | 'active' | 'completed' = 'all';
 
@@ -35,7 +37,7 @@ export class HeaderComponent {
 
   onFilterChange(filter: 'all' | 'active' | 'completed') {
     this.currentFilter = filter;
-    console.log('Filter changed :', filter);
+    this.filterChange.emit(filter);
   }
 
   /**

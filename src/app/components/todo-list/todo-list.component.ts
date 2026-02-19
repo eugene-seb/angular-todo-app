@@ -24,7 +24,7 @@ import { ButtonModule } from 'primeng/button';
     ToastModule,
     TodoItemComponent,
     TodoFormComponent,
-    ButtonModule
+    ButtonModule,
   ],
   providers: [MessageService],
   templateUrl: './todo-list.component.html',
@@ -40,9 +40,12 @@ export class TodoListComponent implements OnInit {
   showForm = false;
   selectedTodo: Todo | null = null;
 
+  filter: 'all' | 'active' | 'completed' = 'all';
+  filteredTodos = signal<Todo[]>([]);
+
   constructor(
-    private todoService: TodoService,
-    private messageService: MessageService,
+    private readonly todoService: TodoService,
+    private readonly messageService: MessageService,
   ) {}
 
   ngOnInit() {
@@ -59,6 +62,7 @@ export class TodoListComponent implements OnInit {
     this.todoService.getTodos().subscribe({
       next: (todos) => {
         this.todos.set(todos);
+        this.filterTodos();
         this.loading.set(false);
       },
       error: (err) => {
@@ -77,6 +81,7 @@ export class TodoListComponent implements OnInit {
       next: (updatedTodo) => {
         // Update the todo in the list
         this.todos.update((todos) => todos.map((t) => (t.id === updatedTodo.id ? updatedTodo : t)));
+        this.filterTodos();
         this.showSuccess('Todo updated');
       },
       error: (err) => this.showError('Failed to update todo'),
@@ -115,6 +120,7 @@ export class TodoListComponent implements OnInit {
           this.todos.update((todos) =>
             todos.map((t) => (t.id === updatedTodo.id ? updatedTodo : t)),
           );
+          this.filterTodos();
           this.showSuccess('Todo updated');
           this.resetForm();
         },
@@ -131,6 +137,33 @@ export class TodoListComponent implements OnInit {
         error: (err) => this.showError('Failed to create todo'),
       });
     }
+  }
+
+  /**
+   * Filter todos
+   */
+  filterTodos() {
+    const allTodos = this.todos();
+
+    switch (this.filter) {
+      case 'active':
+        this.filteredTodos.set(allTodos.filter((t) => !t.completed));
+        break;
+      case 'completed':
+        this.filteredTodos.set(allTodos.filter((t) => t.completed));
+        break;
+      default:
+        this.filteredTodos.set(allTodos);
+    }
+  }
+
+  /**
+   * Method to change the filter target
+   * @param filter
+   */
+  changeFilter(filter: 'all' | 'active' | 'completed') {
+    this.filter = filter;
+    this.filterTodos();
   }
 
   /**

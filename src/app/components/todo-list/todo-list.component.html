@@ -39,7 +39,7 @@
     <!-- Todo List -->
     @if (todos().length > 0) {
     <div class="space-y-3">
-        @for (todo of todos(); track todo.id) {
+        @for (todo of filteredTodos(); track todo.id) {
         <app-todo-item [todo]="todo" (toggleComplete)="onToggleComplete($event)" (edit)="onEditTodo($event)"
             (delete)="onDeleteTodo($event)">
         </app-todo-item>

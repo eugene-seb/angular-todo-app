@@ -1,0 +1,90 @@
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-3xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">About This App</h1>
+
+        <p-card class="mb-6">
+            <div class="prose max-w-none">
+                <p class="text-gray-600 mb-4">
+                    This is a learning project built with <strong>Angular 20</strong>,
+                    <strong>PrimeNG 20</strong>, and <strong>Tailwind CSS</strong>.
+                    It demonstrates modern Angular development practices including:
+                </p>
+            </div>
+
+            <p-accordion value="0">
+                <p-accordion-panel value="0">
+                    <p-accordion-header>Angular 20 Features</p-accordion-header>
+                    <p-accordion-content>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li>✅ Standalone Components (no NgModules needed)</li>
+                            <li>✅ Signals for reactive state management</li>
+                            <li>✅ New control flow syntax (&#64;if, &#64;for)</li>
+                            <li>✅ Functional guards and resolvers</li>
+                            <li>✅ Improved typing and performance</li>
+                        </ul>
+                    </p-accordion-content>
+                </p-accordion-panel>
+
+                <p-accordion-panel value="1">
+                    <p-accordion-header>PrimeNG 20 Integration</p-accordion-header>
+                    <p-accordion-content>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li>🎨 Beautiful pre-built components</li>
+                            <li>📦 Tree-shakeable imports</li>
+                            <li>🎯 Theme system with Lara Light Blue</li>
+                            <li>🔧 Services for toasts, confirmations</li>
+                            <li>📱 Responsive design ready</li>
+                        </ul>
+                    </p-accordion-content>
+                </p-accordion-panel>
+
+                <p-accordion-panel value="2">
+                    <p-accordion-header>Tailwind CSS</p-accordion-header>
+                    <p-accordion-content>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li>⚡ Utility-first styling</li>
+                            <li>🎨 Custom component styling</li>
+                            <li>📱 Responsive design utilities</li>
+                            <li>🎭 Dark mode ready (not implemented)</li>
+                        </ul>
+                    </p-accordion-content>
+                </p-accordion-panel>
+            </p-accordion>
+
+            <div class="mt-6 flex justify-center gap-4">
+                <p-tag value="Angular 20" severity="danger"></p-tag>
+                <p-tag value="PrimeNG 20" severity="info"></p-tag>
+                <p-tag value="Tailwind" severity="success"></p-tag>
+            </div>
+        </p-card>
+
+        <p-card header="Technologies Used">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <i class="pi pi-angular text-3xl text-red-500 mb-2"></i>
+                    <h3 class="font-medium">Angular 20</h3>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <i class="pi pi-box text-3xl text-blue-500 mb-2"></i>
+                    <h3 class="font-medium">PrimeNG 20</h3>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <i class="pi pi-css text-3xl text-cyan-500 mb-2"></i>
+                    <h3 class="font-medium">Tailwind CSS</h3>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <i class="pi pi-server text-3xl text-green-500 mb-2"></i>
+                    <h3 class="font-medium">JSON Server</h3>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <i class="pi pi-github text-3xl text-gray-800 mb-2"></i>
+                    <h3 class="font-medium">GitHub</h3>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <i class="pi pi-typescript text-3xl text-blue-600 mb-2"></i>
+                    <h3 class="font-medium">TypeScript</h3>
+                </div>
+            </div>
+        </p-card>
+    </div>
+</div>
