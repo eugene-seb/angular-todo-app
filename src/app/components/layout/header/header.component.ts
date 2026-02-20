@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
@@ -6,17 +6,20 @@ import { ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 import { ToolbarModule } from 'primeng/toolbar';
 import { RouterModule } from '@angular/router';
+import { TodoStoreService } from '../../../store/todo-store.service';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterModule,ToolbarModule, BadgeModule, ButtonModule, MenuModule, AvatarModule],
+  imports: [RouterModule, ToolbarModule, BadgeModule, ButtonModule, MenuModule, AvatarModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
 export class HeaderComponent {
+  private readonly todoStore = inject(TodoStoreService);
+
   @Output() filterChange = new EventEmitter<'all' | 'active' | 'completed'>();
-  totalTodos = 12;
-  currentFilter: 'all' | 'active' | 'completed' = 'all';
+  stats = this.todoStore.stats;
+  currentFilter = this.todoStore.filter;
 
   menuItems: MenuItem[] = [
     { label: 'Profile', icon: 'pi pi-user', command: () => this.onProfileClick() },
@@ -36,8 +39,7 @@ export class HeaderComponent {
   ];
 
   onFilterChange(filter: 'all' | 'active' | 'completed') {
-    this.currentFilter = filter;
-    this.filterChange.emit(filter);
+    this.todoStore.setFilter(filter);
   }
 
   /**

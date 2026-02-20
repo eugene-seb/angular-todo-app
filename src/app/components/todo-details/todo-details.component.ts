@@ -112,7 +112,7 @@ export class TodoDetailsComponent implements OnInit {
       case 'medium':
         return 'info';
       case 'high':
-        return 'warn'; // was 'warning'
+        return 'warn';
       case 'urgent':
         return 'danger';
       default:

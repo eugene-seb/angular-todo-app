@@ -1,19 +1,19 @@
-import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
 
-// PrimeNG imports
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { MessageModule } from 'primeng/message';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { MessageModule } from 'primeng/message';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ToastModule } from 'primeng/toast';
 
-import { TodoService } from '../../services/todo.service';
-import { Todo } from '../../models/todo';
-import { CreateTodo } from '../../models/create-todo';
-import { TodoItemComponent } from '../todo-item/todo-item.component';
-import { TodoFormComponent } from '../todo-form/todo-form.component';
-import { UpdateTodo } from '../../models/update-todo';
 import { ButtonModule } from 'primeng/button';
+import { CreateTodo } from '../../models/create-todo';
+import { Todo } from '../../models/todo';
+import { UpdateTodo } from '../../models/update-todo';
+import { TodoFilter, TodoStoreService } from '../../store/todo-store.service';
+import { TodoFormComponent } from '../todo-form/todo-form.component';
+import { TodoItemComponent } from '../todo-item/todo-item.component';
+import { SelectModule } from 'primeng/select';
 
 @Component({
   selector: 'app-todo-list',
@@ -24,68 +24,87 @@ import { ButtonModule } from 'primeng/button';
     ToastModule,
     TodoItemComponent,
     TodoFormComponent,
-    ButtonModule,
+    ButtonModule,SelectModule
   ],
   providers: [MessageService],
   templateUrl: './todo-list.component.html',
   styleUrl: './todo-list.component.scss',
 })
 export class TodoListComponent implements OnInit {
-  // State using signals
-  todos = signal<Todo[]>([]);
-  loading = signal(false);
-  error = signal<string | null>(null);
+  // Inject store
+  private readonly todoStore = inject(TodoStoreService);
 
-  // UI state
+  // Expose store signals to template
+  todos = this.todoStore.todos;
+  filteredTodos = this.todoStore.filteredTodos;
+  loading = this.todoStore.loading;
+  error = this.todoStore.error;
+  stats = this.todoStore.stats;
+  hasTodos = this.todoStore.hasTodos;
+  hasCompletedTodos = this.todoStore.hasCompletedTodos;
+
+  // Local state
   showForm = false;
   selectedTodo: Todo | null = null;
+  selectedFilter: TodoFilter = 'all';
+  searchTerm = '';
 
-  filter: 'all' | 'active' | 'completed' = 'all';
-  filteredTodos = signal<Todo[]>([]);
-
-  constructor(
-    private readonly todoService: TodoService,
-    private readonly messageService: MessageService,
-  ) {}
+  // Filter options for dropdown
+  filterOptions = [
+    { label: 'All', value: 'all' },
+    { label: 'Active', value: 'active' },
+    { label: 'Completed', value: 'completed' }
+  ];
 
   ngOnInit() {
-    this.loadTodos();
+    // Load todos if store is empty
+    if (this.todos().length === 0) {
+      this.todoStore.loadTodos();
+    }
   }
 
   /**
-   * Load all todos
+   * Handle filter change
    */
-  loadTodos() {
-    this.loading.set(true);
-    this.error.set(null);
+  onFilterChange(filter: TodoFilter) {
+    this.selectedFilter = filter;
+    this.todoStore.setFilter(filter);
+  }
 
-    this.todoService.getTodos().subscribe({
-      next: (todos) => {
-        this.todos.set(todos);
-        this.filterTodos();
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(err.message);
-        this.loading.set(false);
-        this.showError('Failed to load todos');
-      },
-    });
+  /**
+   * Handle search input
+   */
+  onSearch(event: Event) {
+  const term = (event.target as HTMLInputElement).value;
+  this.todoStore.setSearch(term);
+}
+
+  /**
+   * Clear all filters
+   */
+  clearFilters() {
+    this.onFilterChange('all');
+    this.searchTerm = '';
+    // Also clear search input value
+    const searchInput = document.querySelector('input[pInputText]') as HTMLInputElement;
+    if (searchInput) {
+      searchInput.value = '';
+    }
+  }
+
+  /**
+   * Open create form
+   */
+  openCreateForm() {
+    this.selectedTodo = null;
+    this.showForm = true;
   }
 
   /**
    * Handle todo completion toggle
    */
   onToggleComplete(todo: Todo) {
-    this.todoService.toggleTodo(todo).subscribe({
-      next: (updatedTodo) => {
-        // Update the todo in the list
-        this.todos.update((todos) => todos.map((t) => (t.id === updatedTodo.id ? updatedTodo : t)));
-        this.filterTodos();
-        this.showSuccess('Todo updated');
-      },
-      error: (err) => this.showError('Failed to update todo'),
-    });
+    this.todoStore.toggleTodo(todo.id!);
   }
 
   /**
@@ -100,101 +119,27 @@ export class TodoListComponent implements OnInit {
    * Handle delete todo
    */
   onDeleteTodo(id: number) {
-    this.todoService.deleteTodo(id).subscribe({
-      next: () => {
-        this.todos.update((todos) => todos.filter((t) => t.id !== id));
-        this.showSuccess('Todo deleted');
-      },
-      error: (err) => this.showError('Failed to delete todo'),
-    });
+    this.todoStore.deleteTodo(id);
   }
 
   /**
    * Handle save todo (create or update)
    */
-  onSaveTodo(todoData: CreateTodo | Todo) {
+  onSaveTodo(todoData: CreateTodo | UpdateTodo) {
     if ('id' in todoData) {
       // Update existing todo
-      this.todoService.updateTodo(todoData as UpdateTodo).subscribe({
-        next: (updatedTodo) => {
-          this.todos.update((todos) =>
-            todos.map((t) => (t.id === updatedTodo.id ? updatedTodo : t)),
-          );
-          this.filterTodos();
-          this.showSuccess('Todo updated');
-          this.resetForm();
-        },
-        error: (err) => this.showError('Failed to update todo'),
-      });
+      this.todoStore.updateTodo(todoData);
     } else {
       // Create new todo
-      this.todoService.createTodo(todoData as CreateTodo).subscribe({
-        next: (newTodo) => {
-          this.todos.update((todos) => [...todos, newTodo]);
-          this.showSuccess('Todo created');
-          this.resetForm();
-        },
-        error: (err) => this.showError('Failed to create todo'),
-      });
+      this.todoStore.createTodo(todoData);
     }
-  }
-
-  /**
-   * Filter todos
-   */
-  filterTodos() {
-    const allTodos = this.todos();
-
-    switch (this.filter) {
-      case 'active':
-        this.filteredTodos.set(allTodos.filter((t) => !t.completed));
-        break;
-      case 'completed':
-        this.filteredTodos.set(allTodos.filter((t) => t.completed));
-        break;
-      default:
-        this.filteredTodos.set(allTodos);
-    }
-  }
-
-  /**
-   * Method to change the filter target
-   * @param filter
-   */
-  changeFilter(filter: 'all' | 'active' | 'completed') {
-    this.filter = filter;
-    this.filterTodos();
-  }
-
-  /**
-   * Reset form state
-   */
-  private resetForm() {
     this.showForm = false;
-    this.selectedTodo = null;
   }
 
   /**
-   * Show success message
+   * Clear completed todos
    */
-  private showSuccess(message: string) {
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Success',
-      detail: message,
-      life: 3000,
-    });
-  }
-
-  /**
-   * Show error message
-   */
-  private showError(message: string) {
-    this.messageService.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: message,
-      life: 5000,
-    });
+  clearCompleted() {
+    this.todoStore.clearCompleted();
   }
 }

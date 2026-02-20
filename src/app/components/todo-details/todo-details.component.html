@@ -16,6 +16,7 @@
   @if (error()) {
   <div class="max-w-2xl mx-auto">
     <p-message severity="error" styleClass="w-full">
+      {{error()}}
     </p-message>
     <div class="text-center mt-4">
       <p-button label="Return to List" icon="pi pi-home" routerLink="/todos">

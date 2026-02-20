@@ -1,12 +1,43 @@
-<!-- Toast notifications -->
-<p-toast position="top-right"></p-toast>
-
 <div class="container mx-auto px-4 py-8">
-    <!-- Header with add button (simplified, we'll use the header component later) -->
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">My Tasks</h1>
-        <p-button label="Add Todo" icon="pi pi-plus" severity="success" (onClick)="showForm = true">
-        </p-button>
+    <!-- Header with title and add button -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">My Tasks</h1>
+            <p class="text-sm text-gray-600">
+                {{ stats().active }} active, {{ stats().completed }} completed
+            </p>
+        </div>
+
+        <div class="flex gap-2">
+            <!-- Search Input -->
+            <span class="p-input-icon-left">
+                <i class="pi pi-search"></i>
+                <input type="text" pInputText placeholder="Search tasks..." (input)="onSearch($event)"
+                    class="p-inputtext-sm">
+            </span>
+
+            <p-select formControlName="priority" [options]="filterOptions" optionLabel="label" optionValue="value"
+                placeholder="Select priority" [showClear]="true" class="w-full">
+                <!-- Custom template for dropdown items -->
+                <ng-template let-item pTemplate="item">
+                    <div class="flex items-center gap-2">
+                        <i [class]="item.icon"></i>
+                        <span>{{ item.label }}</span>
+                    </div>
+                </ng-template>
+                <!-- Custom template for selected value -->
+                <ng-template let-item pTemplate="selectedItem">
+                    <div class="flex items-center gap-2">
+                        <i [class]="item.icon"></i>
+                        <span>{{ item.label }}</span>
+                    </div>
+                </ng-template>
+            </p-select>
+
+            <!-- Add Button -->
+            <p-button label="Add Todo" icon="pi pi-plus" severity="success" (onClick)="openCreateForm()">
+            </p-button>
+        </div>
     </div>
 
     <!-- Loading State -->
@@ -20,29 +51,52 @@
     @if (error()) {
     <div class="mb-4">
         <p-message severity="error" styleClass="w-full">
-            {{ error() }}
+            {{error()}}
         </p-message>
     </div>
     }
 
     <!-- Empty State -->
-    @if (!loading() && !error() && todos().length === 0) {
+    @if (!loading() && !error() && filteredTodos().length === 0) {
     <div class="text-center py-12 bg-gray-50 rounded-lg">
         <i class="pi pi-check-square text-4xl text-gray-400 mb-4"></i>
+
+        @if (hasTodos()) {
+        <h3 class="text-lg font-medium text-gray-700 mb-2">No matching todos</h3>
+        <p class="text-gray-500 mb-4">Try adjusting your search or filter</p>
+        <p-button label="Clear Filters" icon="pi pi-filter-slash" (onClick)="clearFilters()">
+        </p-button>
+        } @else {
         <h3 class="text-lg font-medium text-gray-700 mb-2">No todos yet</h3>
         <p class="text-gray-500 mb-4">Get started by creating your first todo!</p>
-        <p-button label="Create Todo" icon="pi pi-plus" (onClick)="showForm = true">
+        <p-button label="Create Todo" icon="pi pi-plus" (onClick)="openCreateForm()">
         </p-button>
+        }
     </div>
     }
 
     <!-- Todo List -->
-    @if (todos().length > 0) {
+    @if (filteredTodos().length > 0) {
     <div class="space-y-3">
         @for (todo of filteredTodos(); track todo.id) {
         <app-todo-item [todo]="todo" (toggleComplete)="onToggleComplete($event)" (edit)="onEditTodo($event)"
             (delete)="onDeleteTodo($event)">
         </app-todo-item>
+        }
+    </div>
+    }
+
+    <!-- Footer with batch actions -->
+    @if (hasTodos()) {
+    <div class="mt-6 flex justify-between items-center text-sm text-gray-600">
+        <span>
+            Showing {{ filteredTodos().length }} of {{ todos().length }} tasks
+        </span>
+
+        @if (hasCompletedTodos()) {
+        <p-button label="Clear completed" icon="pi pi-trash" [text]="true" severity="danger" size="small"
+            (onClick)="clearCompleted()">
+        </p-button>
         }
     </div>
     }

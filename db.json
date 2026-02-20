@@ -1,22 +1,13 @@
 {
   "todos": [
     {
-      "id": 1,
+      "id": "1",
       "title": "Learn Angular 20",
       "description": "Master Angular fundamentals with PrimeNG and Tailwind",
       "completed": false,
       "priority": "high",
       "dueDate": "2026-03-01",
       "createdAt": "2026-02-17T10:00:00.000Z"
-    },
-    {
-      "id": 2,
-      "title": "Build Todo App",
-      "description": "Create a feature-rich todo application",
-      "completed": true,
-      "priority": "medium",
-      "dueDate": "2026-02-20",
-      "createdAt": "2026-02-17T09:30:00.000Z"
     }
   ]
 }

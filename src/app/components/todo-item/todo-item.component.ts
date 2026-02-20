@@ -49,7 +49,7 @@ export class TodoItemComponent {
       case 'medium':
         return 'info';
       case 'high':
-        return 'warn'; // was 'warning'
+        return 'warn';
       case 'urgent':
         return 'danger';
       default:

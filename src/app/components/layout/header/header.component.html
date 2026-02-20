@@ -7,7 +7,7 @@
           
           <!-- Stats badge - shows total todos -->
           <p-badge 
-            [value]="totalTodos" 
+            [value]="stats().total" 
             severity="info"
             class="ml-2">
           </p-badge>
@@ -17,19 +17,19 @@
         <div class="flex items-center gap-2 ml-8">
           <p-button 
             label="All" 
-            [text]="currentFilter !== 'all'"
+            [text]="currentFilter() !== 'all'"
             [rounded]="true"
             (onClick)="onFilterChange('all')">
           </p-button>
           <p-button 
             label="Active" 
-            [text]="currentFilter !== 'active'"
+            [text]="currentFilter() !== 'active'"
             [rounded]="true"
             (onClick)="onFilterChange('active')">
           </p-button>
           <p-button 
             label="Completed" 
-            [text]="currentFilter !== 'completed'"
+            [text]="currentFilter() !== 'completed'"
             [rounded]="true"
             (onClick)="onFilterChange('completed')">
           </p-button>
