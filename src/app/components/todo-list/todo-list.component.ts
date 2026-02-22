@@ -7,13 +7,14 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ToastModule } from 'primeng/toast';
 
 import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
 import { CreateTodo } from '../../models/create-todo';
 import { Todo } from '../../models/todo';
 import { UpdateTodo } from '../../models/update-todo';
 import { TodoFilter, TodoStoreService } from '../../store/todo-store.service';
 import { TodoFormComponent } from '../todo-form/todo-form.component';
 import { TodoItemComponent } from '../todo-item/todo-item.component';
-import { SelectModule } from 'primeng/select';
+import { ScrollerModule } from 'primeng/scroller';
 
 @Component({
   selector: 'app-todo-list',
@@ -24,7 +25,9 @@ import { SelectModule } from 'primeng/select';
     ToastModule,
     TodoItemComponent,
     TodoFormComponent,
-    ButtonModule,SelectModule
+    ButtonModule,
+    SelectModule,
+    ScrollerModule
   ],
   providers: [MessageService],
   templateUrl: './todo-list.component.html',
@@ -77,6 +80,13 @@ export class TodoListComponent implements OnInit {
   onSearch(event: Event) {
   const term = (event.target as HTMLInputElement).value;
   this.todoStore.setSearch(term);
+}
+
+/**
+ * Add trackBy function for better performance
+ */
+trackById(index: number, todo: Todo): number {
+  return todo.id!;
 }
 
   /**

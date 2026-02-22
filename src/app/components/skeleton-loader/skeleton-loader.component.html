@@ -1,0 +1,40 @@
+<div class="space-y-4">
+    <!-- Header Skeleton -->
+    <div class="flex justify-between items-center mb-6">
+        <p-skeleton width="10rem" height="2rem"></p-skeleton>
+        <p-skeleton width="8rem" height="2.5rem"></p-skeleton>
+    </div>
+
+    <!-- Filter Bar Skeleton -->
+    <div class="flex gap-2 mb-6">
+        <p-skeleton width="5rem" height="2.5rem" borderRadius="16px"></p-skeleton>
+        <p-skeleton width="5rem" height="2.5rem" borderRadius="16px"></p-skeleton>
+        <p-skeleton width="5rem" height="2.5rem" borderRadius="16px"></p-skeleton>
+        <p-skeleton width="12rem" height="2.5rem" borderRadius="16px" class="ml-auto"></p-skeleton>
+    </div>
+
+    <!-- Todo Items Skeleton -->
+    @for (item of [1,2,3]; track item) {
+    <p-card>
+        <div class="flex items-start gap-4">
+            <p-skeleton shape="circle" size="2rem"></p-skeleton>
+            <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2">
+                    <p-skeleton width="60%" height="1.5rem"></p-skeleton>
+                    <p-skeleton width="4rem" height="1.5rem" borderRadius="16px"></p-skeleton>
+                </div>
+                <p-skeleton width="80%" height="1rem" class="mb-2"></p-skeleton>
+                <div class="flex gap-4">
+                    <p-skeleton width="6rem" height="1rem"></p-skeleton>
+                    <p-skeleton width="6rem" height="1rem"></p-skeleton>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <p-skeleton shape="circle" size="2rem"></p-skeleton>
+                <p-skeleton shape="circle" size="2rem"></p-skeleton>
+                <p-skeleton shape="circle" size="2rem"></p-skeleton>
+            </div>
+        </div>
+    </p-card>
+    }
+</div>
