@@ -24,6 +24,7 @@ import { TodoStoreService } from '../../store/todo-store.service';
     TagModule,
     ButtonModule,
     TooltipModule,
+    ChartModule
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',

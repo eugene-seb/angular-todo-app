@@ -21,6 +21,12 @@ export const routes: Routes = [
     title: 'Todo Details',
   },
   {
+    path: 'dashboard',
+    loadComponent: () =>
+      import('./components/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+    title: 'Dashboard',
+  },
+  {
     path: 'about',
     component: AboutComponent,
     title: 'About',

@@ -151,6 +151,36 @@ export class SyncService {
   }
 
   /**
+ * Get count of pending sync items
+ */
+async getPendingCount(): Promise<number> {
+  if (!this.db) return 0;
+  
+  const transaction = this.db.transaction(['syncQueue'], 'readonly');
+  const store = transaction.objectStore('syncQueue');
+  
+  return new Promise((resolve, reject) => {
+    const request = store.count();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+/**
+ * Force sync now
+ */
+async forceSync(): Promise<void> {
+  await this.syncWithServer();
+}
+
+/**
+ * Check if online
+ */
+isOnline(): boolean {
+  return navigator.onLine;
+}
+
+  /**
    * Execute a single action
    */
   private async executeAction(action: string, data: any): Promise<void> {

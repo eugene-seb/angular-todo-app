@@ -1,68 +1,265 @@
-<p-toolbar class="shadow-md">
+<p-toolbar class="shadow-md sticky top-0 z-50 bg-white dark:bg-gray-800 transition-colors duration-200">
       <div class="flex items-center gap-4 w-full">
-        <!-- Left section: Logo and title -->
+        <!-- ==================== LEFT SECTION: Logo & Brand ==================== -->
         <div class="flex items-center gap-3 cursor-pointer" routerLink="/todos">
-          <i class="pi pi-check-square text-2xl text-blue-600"></i>
-          <span class="text-xl font-semibold text-gray-800">TodoMaster</span>
+          <i class="pi pi-check-square text-2xl text-blue-600 dark:text-blue-400"></i>
+          <span class="text-xl font-semibold text-gray-800 dark:text-white">TodoMaster</span>
           
-          <!-- Stats badge - shows total todos -->
+          <!-- Live stats badge -->
           <p-badge 
             [value]="stats().total" 
             severity="info"
             class="ml-2">
           </p-badge>
+
+          <!-- Online/Offline indicator -->
+          @if (!isOnline) {
+            <i class="pi pi-wifi text-yellow-500 text-sm" 
+               pTooltip="Offline Mode - Changes saved locally"
+               tooltipPosition="bottom">
+            </i>
+          }
         </div>
 
-        <!-- Center section: Quick filters -->
-        <div class="flex items-center gap-2 ml-8">
+        <!-- ==================== CENTER SECTION: Quick Filters ==================== -->
+        <div class="hidden md:flex items-center gap-1 ml-4">
           <p-button 
             label="All" 
+            icon="pi pi-list"
             [text]="currentFilter() !== 'all'"
             [rounded]="true"
-            (onClick)="onFilterChange('all')">
+            [outlined]="currentFilter() !== 'all'"
+            severity="primary"
+            (onClick)="onFilterChange('all')"
+            pTooltip="Show all tasks (F A)"
+            tooltipPosition="bottom">
           </p-button>
+          
           <p-button 
             label="Active" 
+            icon="pi pi-hourglass"
             [text]="currentFilter() !== 'active'"
             [rounded]="true"
-            (onClick)="onFilterChange('active')">
+            [outlined]="currentFilter() !== 'active'"
+            severity="warn"
+            (onClick)="onFilterChange('active')"
+            pTooltip="Show active tasks (F P)"
+            tooltipPosition="bottom">
+            <p-badge *ngIf="stats().active > 0" 
+                     [value]="stats().active" 
+                     severity="warn"
+                     class="ml-1">
+            </p-badge>
           </p-button>
+          
           <p-button 
             label="Completed" 
+            icon="pi pi-check-circle"
             [text]="currentFilter() !== 'completed'"
             [rounded]="true"
-            (onClick)="onFilterChange('completed')">
+            [outlined]="currentFilter() !== 'completed'"
+            severity="success"
+            (onClick)="onFilterChange('completed')"
+            pTooltip="Show completed tasks (F C)"
+            tooltipPosition="bottom">
+            <p-badge *ngIf="stats().completed > 0" 
+                     [value]="stats().completed" 
+                     severity="success"
+                     class="ml-1">
+            </p-badge>
           </p-button>
         </div>
 
-        <!-- Right section: User menu and actions -->
+        <!-- ==================== RIGHT SECTION: Actions & User Menu ==================== -->
         <div class="flex items-center gap-2 ml-auto">
-          <!-- Add new todo button -->
-          <p-button 
-            icon="pi pi-plus" 
-            label="New Todo"
-            severity="success"
-            (onClick)="onAddTodo()">
-          </p-button>
+          <!-- Quick Actions Toolbar -->
+          <div class="hidden lg:flex items-center gap-1">
+            <!-- Search Button (triggers focus) -->
+            <p-button 
+              icon="pi pi-search"
+              [text]="true"
+              [rounded]="true"
+              severity="info"
+              (onClick)="focusSearch()"
+              pTooltip="Search (/)"
+              tooltipPosition="bottom">
+            </p-button>
 
-          <!-- Settings menu -->
+            <!-- Add Todo Button -->
+            <p-button 
+              icon="pi pi-plus"
+              label="New Todo"
+              severity="success"
+              (onClick)="openCreateForm()"
+              pTooltip="Create new todo (C)"
+              tooltipPosition="bottom">
+            </p-button>
+
+            <!-- Dashboard Button -->
+            <p-button 
+              icon="pi pi-chart-bar"
+              [text]="true"
+              [rounded]="true"
+              severity="info"
+              routerLink="/dashboard"
+              pTooltip="Dashboard"
+              tooltipPosition="bottom">
+              <p-badge *ngIf="stats().overdue > 0" 
+                       value="!" 
+                       severity="danger"
+                       class="absolute -top-2 -right-2">
+              </p-badge>
+            </p-button>
+
+            <!-- Sync Status Button -->
+            <p-button 
+              [icon]="isOnline ? 'pi pi-cloud' : 'pi pi-cloud-offline'"
+              [text]="true"
+              [rounded]="true"
+              [severity]="isOnline ? 'success' : 'warn'"
+              (onClick)="opSync.toggle($event)"
+              pTooltip="Sync Status"
+              tooltipPosition="bottom">
+            </p-button>
+
+            <!-- Notifications Button -->
+            <p-button 
+              icon="pi pi-bell"
+              [text]="true"
+              [rounded]="true"
+              severity="info"
+              (onClick)="opNotifications.toggle($event)"
+              pTooltip="Notifications"
+              tooltipPosition="bottom">
+              <p-badge *ngIf="notifications.length > 0" 
+                       [value]="notifications.length" 
+                       severity="danger"
+                       class="absolute -top-2 -right-2">
+              </p-badge>
+            </p-button>
+          </div>
+
+          <!-- Divider -->
+          <span class="hidden lg:block text-gray-300 dark:text-gray-600">|</span>
+
+          <!-- Theme Toggle Switch -->
+          <div class="flex items-center gap-2 mr-2">
+            <i class="pi pi-sun text-yellow-500" 
+               [class.opacity-50]="theme() === 'dark'"></i>
+            <p-toggleswitch 
+              [(ngModel)]="isDarkMode"
+              (onChange)="toggleTheme()"
+              [style]="{'transform': 'scale(0.8)'}">
+            </p-toggleswitch>
+            <i class="pi pi-moon text-blue-400" 
+               [class.opacity-50]="theme() === 'light'"></i>
+          </div>
+
+          <!-- User Menu Button -->
           <p-button 
-            icon="pi pi-cog" 
-            [text]="true" 
+            icon="pi pi-user"
+            [text]="true"
             [rounded]="true"
+            severity="secondary"
             (onClick)="menu.toggle($event)">
           </p-button>
           
-          <!-- Menu overlay -->
+          <!-- User Menu Overlay -->
           <p-menu #menu [model]="menuItems" [popup]="true"></p-menu>
-          
-          <!-- User avatar -->
+
+          <!-- User Avatar (alternative) -->
           <p-avatar 
             icon="pi pi-user" 
             shape="circle" 
-            styleClass="bg-blue-500 text-white cursor-pointer"
+            styleClass="bg-blue-500 text-white cursor-pointer lg:hidden"
             (click)="menu.toggle($event)">
           </p-avatar>
         </div>
       </div>
     </p-toolbar>
+
+    <!-- Sync Status Overlay Panel -->
+    <p-popover #opSync>
+      <div class="p-4 min-w-[250px]">
+        <h3 class="font-semibold mb-3 dark:text-white">Sync Status</h3>
+        <div class="space-y-2">
+          <div class="flex justify-between">
+            <span class="text-gray-600 dark:text-gray-300">Status:</span>
+            <span class="font-medium" [class.text-green-500]="isOnline" [class.text-yellow-500]="!isOnline">
+              {{ isOnline ? 'Online' : 'Offline' }}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600 dark:text-gray-300">Pending sync:</span>
+            <span class="font-medium">{{ pendingSyncCount }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600 dark:text-gray-300">Last sync:</span>
+            <span class="font-medium">{{ lastSync ? (lastSync | date:'HH:mm:ss') : 'Never' }}</span>
+          </div>
+          <p-divider></p-divider>
+          <p-button 
+            label="Sync Now" 
+            icon="pi pi-refresh"
+            [loading]="syncing"
+            (onClick)="forceSync()"
+            styleClass="w-full">
+          </p-button>
+        </div>
+      </div>
+    </p-popover>
+
+    <!-- Notifications Overlay Panel -->
+    <p-popover #opNotifications>
+      <div class="p-4 min-w-[300px] max-h-[400px] overflow-y-auto">
+        <h3 class="font-semibold mb-3 dark:text-white">Notifications</h3>
+        
+        @if (notifications.length === 0) {
+          <div class="text-center py-4 text-gray-500">
+            <i class="pi pi-check-circle text-2xl mb-2"></i>
+            <p>No new notifications</p>
+          </div>
+        } @else {
+          <div class="space-y-2">
+            @for (notif of notifications; track notif.id) {
+              <div class="p-2 hover:bg-gray-50 dark:hover:bg-gray-700 rounded cursor-pointer"
+                   (click)="onNotificationClick(notif)">
+                <div class="flex items-start gap-2">
+                  <i [class]="notif.icon" [class.text-green-500]="notif.type === 'success'"
+                                               [class.text-red-500]="notif.type === 'error'"
+                                               [class.text-blue-500]="notif.type === 'info'">
+                  </i>
+                  <div class="flex-1">
+                    <p class="text-sm font-medium dark:text-white">{{ notif.title }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ notif.message }}</p>
+                    <p class="text-xs text-gray-400 mt-1">{{ notif.time | date:'short' }}</p>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </p-popover>
+
+    <!-- Keyboard Shortcuts Help (hidden by default) -->
+    <div *ngIf="showShortcutsHelp" 
+         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+         (click)="showShortcutsHelp = false">
+      <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-2xl w-full mx-4">
+        <h2 class="text-xl font-bold mb-4 dark:text-white">Keyboard Shortcuts</h2>
+        <div class="grid grid-cols-2 gap-4">
+          @for (shortcut of shortcutsList; track shortcut.key) {
+            <div class="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <span class="text-gray-600 dark:text-gray-300">{{ shortcut.description }}</span>
+              <span class="font-mono bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded text-sm">
+                {{ shortcut.key }}
+              </span>
+            </div>
+          }
+        </div>
+        <div class="mt-4 text-right">
+          <p-button label="Close" (onClick)="showShortcutsHelp = false"></p-button>
+        </div>
+      </div>
+    </div>

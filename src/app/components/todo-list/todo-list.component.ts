@@ -27,7 +27,7 @@ import { ScrollerModule } from 'primeng/scroller';
     TodoFormComponent,
     ButtonModule,
     SelectModule,
-    ScrollerModule
+    ScrollerModule,
   ],
   providers: [MessageService],
   templateUrl: './todo-list.component.html',
@@ -56,7 +56,7 @@ export class TodoListComponent implements OnInit {
   filterOptions = [
     { label: 'All', value: 'all' },
     { label: 'Active', value: 'active' },
-    { label: 'Completed', value: 'completed' }
+    { label: 'Completed', value: 'completed' },
   ];
 
   ngOnInit() {
@@ -64,6 +64,19 @@ export class TodoListComponent implements OnInit {
     if (this.todos().length === 0) {
       this.todoStore.loadTodos();
     }
+
+    globalThis.addEventListener('open-create-form', () => {
+      this.openCreateForm();
+    });
+
+    globalThis.addEventListener('focus-search', () => {
+      setTimeout(() => {
+        const searchInput = document.querySelector('input[pInputText]') as HTMLInputElement;
+        if (searchInput) {
+          searchInput.focus();
+        }
+      }, 100);
+    });
   }
 
   /**
@@ -78,16 +91,16 @@ export class TodoListComponent implements OnInit {
    * Handle search input
    */
   onSearch(event: Event) {
-  const term = (event.target as HTMLInputElement).value;
-  this.todoStore.setSearch(term);
-}
+    const term = (event.target as HTMLInputElement).value;
+    this.todoStore.setSearch(term);
+  }
 
-/**
- * Add trackBy function for better performance
- */
-trackById(index: number, todo: Todo): number {
-  return todo.id!;
-}
+  /**
+   * Add trackBy function for better performance
+   */
+  trackById(index: number, todo: Todo): number {
+    return todo.id!;
+  }
 
   /**
    * Clear all filters
